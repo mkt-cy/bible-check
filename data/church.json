@@ -17,5 +17,9 @@
   },
   "feedback": {
     "url": ""
+  },
+  "move": {
+    "from": "mkt-cy.github.io",
+    "to": ""
   }
 }

@@ -1,9 +1,10 @@
 import { dateKey, shortDate, weekdayOf, dayChapters, dayLabel, chapterLabel, locate, weekOf, weeks } from './lib/plan.js';
 import { newRecord, toggleChapter, setDayDone, setNote, dayState, doneCount, nextToRead, pastUnfinished, spreadPlan, stats, daysToFill } from './lib/progress.js';
 import * as store from './lib/store.js';
+import { encodeMove, decodeMove } from './lib/move.js';
 
 const DEFAULT_PLAN = 'goodway-2026h2';
-const APP_VERSION = 'v28'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
+const APP_VERSION = 'v29'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
 const MODES = {
   oldest: { name: '밀린 것부터 차근차근', desc: '이어 읽을 곳부터 순서대로 읽어요' },
   today: { name: '오늘 말씀부터', desc: '지난 말씀은 전체 표에서 생각날 때 채워요' },
@@ -52,6 +53,11 @@ const IN_APP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(UA);
 const IS_IOS = /iphone|ipad|ipod/i.test(UA);
 const IS_SAMSUNG = /SamsungBrowser/i.test(UA);
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+// 주소 옮기기 (data/church.json의 move.from → move.to). to가 비어 있으면 아무것도 보이지 않는다
+const moveTo = () => S.church?.move?.to || '';
+const onOldHost = () => !!moveTo() && location.hostname === S.church.move.from;
+const moveHost = () => moveTo().replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 const S = {
   plan: null,
@@ -158,12 +164,14 @@ async function boot() {
   if (!S.church?.sermons?.playlist) $('.tabbar [data-tab="sermons"]')?.remove();
   S.byCode = new Map(books.map((b) => [b.code, b]));
   plan.days.forEach((d) => dayChapters(d).forEach((c) => S.chapterDay.set(c, d.n)));
+  if (location.hash.startsWith('#move=')) await moveIn(location.hash);
   S.mode = await store.getSetting('catchupMode', null);
   S.lastExport = await store.getSetting('lastExport', null);
   S.name = await store.getSetting('userName', '');
   await loadRecords();
   if (!S.name) S.onboard = { step: 1, past: false };
   render();
+  if (S.moveMsg) toast(S.moveMsg, 4000);
   if (location.hash === '#/plan') document.querySelector('.week.current')?.scrollIntoView({ block: 'start' });
 
   window.addEventListener('hashchange', () => {
@@ -192,6 +200,43 @@ async function boot() {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); S.installPrompt = e; render(); });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 }
+
+/** 옛 주소에서 '기록 들고 새 주소로 가기'를 누르면 #move=코드 를 달고 여기로 온다 */
+async function moveIn(hash) {
+  history.replaceState(null, '', location.pathname + location.search); // 코드는 주소창에서 바로 지운다
+  try {
+    const data = await decodeMove(hash);
+    store.validateBackup(data);
+    const n = await store.importData(data);
+    if (data.name && !(await store.getSetting('userName', ''))) await store.setSetting('userName', String(data.name).slice(0, 20));
+    S.moveMsg = n ? `옛 주소의 기록 ${n}일치를 옮겨 왔어요` : '기록이 이미 다 옮겨져 있어요';
+  } catch {
+    S.moveMsg = '기록을 옮기지 못했어요. 「옛 주소 기록 붙여넣기」로 다시 해 주세요';
+  }
+}
+
+/** 옮기기 코드 만들기: 백업과 같은 내용 + 이름 */
+async function moveCode() {
+  const data = await store.exportData();
+  data.name = S.name;
+  return encodeMove(data);
+}
+
+/** 옛 주소에서만 보이는 안내 */
+function moveCard() {
+  if (!onOldHost()) return '';
+  return `
+    <section class="card move-card">
+      <h3>앱 주소가 바뀌었어요</h3>
+      <p class="meta">새 주소: <b>${esc(moveHost())}</b><br>버튼을 누르면 지금까지의 기록을 그대로 들고 새 주소로 가요.</p>
+      <button class="primary" data-act="moveOut">기록 들고 새 주소로 가기</button>
+      <p class="hint">${STANDALONE ? '새 주소가 열리면 홈 화면에 다시 추가해 주세요. 새로 추가한 앱에 기록이 안 보이면 거기서 「옛 주소 기록 붙여넣기」를 눌러 주세요. 코드는 버튼을 누를 때 복사돼요.' : '새 주소를 홈 화면에 추가하면 앱처럼 쓸 수 있어요.'}
+        <button class="link" data-act="moveCopy">옮기기 코드만 복사</button></p>
+    </section>`;
+}
+
+/** 새 주소에서 보이는 '옛 주소 기록 붙여넣기' (옛 주소에선 안 보임) */
+const movePasteLink = (text = '옛 주소 기록 붙여넣기') => (moveTo() && !onOldHost() ? `<button class="link" data-act="movePaste">${text}</button>` : '');
 
 async function loadRecords() {
   S.recs = new Map((await store.listRecords(S.plan.id)).map((r) => [r.day, r]));
@@ -442,6 +487,7 @@ function viewHome() {
       <h1>${longDate(today)}</h1>
       <p class="sub">${sub}</p>
     </header>
+    ${moveCard()}
     ${notices()}
     ${qtCard(today)}
     ${readingCard(today)}
@@ -784,7 +830,9 @@ function viewSettings() {
         <button class="secondary" data-act="export">내보내기</button>
         <label class="secondary">가져오기<input type="file" accept="application/json,.json" data-act="import" hidden /></label>
       </div>
+      ${moveTo() && !onOldHost() ? `<p class="hint">예전 주소(${esc(S.church.move.from)})에서 쓰던 기록이 있다면 ${movePasteLink()}</p>` : ''}
     </section>
+    ${onOldHost() ? moveCard() : ''}
 
     ${installGuide()}
 
@@ -816,6 +864,7 @@ function viewOnboard() {
         </ul>
         ${notices()}
         <button class="primary" data-act="obNext">시작하기</button>
+        ${movePasteLink() ? `<p class="hint">예전 주소에서 쓰던 기록이 있다면 ${movePasteLink()}</p>` : ''}
       </section>`;
   }
   if (o.step === 2) {
@@ -1184,6 +1233,38 @@ const actions = {
     await store.setSetting('lastExport', S.lastExport);
     render();
   },
+  async moveOut() {
+    const code = await moveCode();
+    try { await navigator.clipboard.writeText(code); } catch {} // 새 앱에서 다시 붙여 넣을 수 있게
+    location.href = `${moveTo()}#move=${code}`;
+  },
+  async moveCopy() {
+    const code = await moveCode();
+    try {
+      await navigator.clipboard.writeText(code);
+      toast('옮기기 코드를 복사했어요. 새 주소에서 붙여 넣어 주세요', 4000);
+    } catch {
+      prompt('아래 코드를 전부 복사해 주세요', code);
+    }
+  },
+  async movePaste() {
+    let code = '';
+    try { code = await navigator.clipboard.readText(); } catch {}
+    if (!/^\s*[zj][A-Za-z0-9_-]{20,}\s*$/.test(code) && !code.includes('#move=')) code = prompt('예전 주소에서 복사한 옮기기 코드를 붙여 넣어 주세요') || '';
+    if (!code.trim()) return;
+    let data;
+    try { data = await decodeMove(code); } catch { throw new Error('옮기기 코드를 읽을 수 없어요'); }
+    const count = store.validateBackup(data);
+    if (!confirm(`${count}일치 기록이 담긴 코드예요. 불러올까요?\n같은 날 기록은 합쳐져요.`)) return;
+    const n = await store.importData(data);
+    if (data.name && !S.name) { S.name = String(data.name).slice(0, 20); await store.setSetting('userName', S.name); }
+    S.mode = await store.getSetting('catchupMode', null);
+    await loadRecords();
+    const msg = n ? `${n}일치 기록을 옮겨 왔어요` : '이미 다 들어 있는 기록이에요';
+    if (S.onboard) return finishOnboard(msg);
+    render();
+    toast(msg);
+  },
   async install() {
     S.installPrompt?.prompt();
     S.installPrompt = null;
@@ -1393,12 +1474,12 @@ function confetti(btn) {
 }
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 2200) {
   const t = $('#toast');
   t.textContent = msg;
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.hidden = true), 2200);
+  toastTimer = setTimeout(() => (t.hidden = true), ms);
 }
 
 function showFatal(msg) {

@@ -374,6 +374,8 @@ body.onboarding #app { padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
 .ob-pick { display: block; margin-top: 16px; font-size: calc(14px * var(--fs)); color: var(--muted); }
 .ob-pick select { color: var(--ink); }
 .hint .link { display: inline; padding: 0; min-height: 0; text-decoration: underline; cursor: pointer; }
+.move-card { border: 2px solid var(--ink); }
+.move-card .primary { margin-top: 12px; }
 .save-name { margin-top: 10px; }
 
 /* 화면 설정 (밝기·글자 크기) */
