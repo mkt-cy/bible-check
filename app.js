@@ -4,7 +4,7 @@ import * as store from './lib/store.js';
 import { encodeMove, decodeMove } from './lib/move.js';
 
 const DEFAULT_PLAN = 'goodway-2026h2';
-const APP_VERSION = 'v31'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
+const APP_VERSION = 'v32'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
 const MODES = {
   oldest: { name: '밀린 것부터 차근차근', desc: '이어 읽을 곳부터 순서대로 읽어요' },
   today: { name: '오늘 말씀부터', desc: '지난 말씀은 전체 표에서 생각날 때 채워요' },
@@ -262,7 +262,7 @@ function moveCard() {
   return `
     <section class="card move-card">
       <h3>앱 주소가 바뀌었어요</h3>
-      <p class="meta">새 주소: <b>${esc(moveHost())}</b><br>버튼 한 번이면 <b>기록·이름·설정</b>을 그대로 들고 새 주소로 가요. 여기 기록도 지워지지 않아요.</p>
+      <p class="meta">새 주소: <b>${esc(moveHost())}</b><br>버튼 한 번이면 <b>기록·이름·설정</b>을 그대로 들고 새 주소로 가요. 여기 기록도 지워지지 않아요.<br><b>옮기지 않고 지금처럼 그대로 써도 괜찮아요.</b></p>
       <button class="primary" data-act="moveOut">기록 들고 새 주소로 가기</button>
       <p class="hint">새 주소가 열리면 <b>홈 화면에 추가</b>만 해 주세요.${STANDALONE ? ' 새로 추가한 앱이 비어 있으면 첫 화면의 「예전 기록 가져오기」를 누르면 돼요.' : ''}
         <button class="link" data-act="moveCopy">옮기기 코드만 복사</button></p>
