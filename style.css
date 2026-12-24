@@ -376,6 +376,7 @@ body.onboarding #app { padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
 .hint .link { display: inline; padding: 0; min-height: 0; text-decoration: underline; cursor: pointer; }
 .move-card { border: 2px solid var(--ink); }
 .move-card .primary { margin-top: 12px; }
+.onboard .ob-move { margin-top: 12px; width: 100%; }
 .save-name { margin-top: 10px; }
 
 /* 화면 설정 (밝기·글자 크기) */

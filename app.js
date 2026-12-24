@@ -4,7 +4,7 @@ import * as store from './lib/store.js';
 import { encodeMove, decodeMove } from './lib/move.js';
 
 const DEFAULT_PLAN = 'goodway-2026h2';
-const APP_VERSION = 'v30'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
+const APP_VERSION = 'v31'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
 const MODES = {
   oldest: { name: '밀린 것부터 차근차근', desc: '이어 읽을 곳부터 순서대로 읽어요' },
   today: { name: '오늘 말씀부터', desc: '지난 말씀은 전체 표에서 생각날 때 채워요' },
@@ -205,11 +205,8 @@ async function boot() {
 async function moveIn(hash) {
   history.replaceState(null, '', location.pathname + location.search); // 코드는 주소창에서 바로 지운다
   try {
-    const data = await decodeMove(hash);
-    store.validateBackup(data);
-    const n = await store.importData(data);
-    if (data.name && !(await store.getSetting('userName', ''))) await store.setSetting('userName', String(data.name).slice(0, 20));
-    S.moveMsg = n ? `옛 주소의 기록 ${n}일치를 옮겨 왔어요` : '기록이 이미 다 옮겨져 있어요';
+    const n = await takeMoved(await decodeMove(hash));
+    S.moveMsg = n ? `기록 ${n}일치와 설정을 그대로 옮겨 왔어요` : '기록이 이미 다 옮겨져 있어요';
   } catch {
     S.moveMsg = '기록을 옮기지 못했어요. 「옛 주소 기록 붙여넣기」로 다시 해 주세요';
   }
@@ -219,7 +216,44 @@ async function moveIn(hash) {
 async function moveCode() {
   const data = await store.exportData();
   data.name = S.name;
+  data.look = readLook();
   return encodeMove(data);
+}
+
+/** 화면 설정(이 폰의 localStorage): 디자인·색·밝기·글자 크기. 옮길 때만 같이 들고 간다 */
+const LOOK_KEYS = ['skin', 'theme', 'fs'];
+function readLook() {
+  const look = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (LOOK_KEYS.includes(k) || k.startsWith('color:')) look[k] = localStorage.getItem(k);
+    }
+  } catch {}
+  return look;
+}
+function applyMovedLook(look) {
+  if (!look || typeof look !== 'object') return;
+  try {
+    for (const [k, v] of Object.entries(look)) {
+      if ((LOOK_KEYS.includes(k) || /^color:[\w-]{1,40}$/.test(k)) && typeof v === 'string' && v.length < 60) localStorage.setItem(k, v);
+    }
+  } catch {}
+  const r = document.documentElement;
+  if (look.skin) r.dataset.skin = look.skin;
+  if (look.theme) r.dataset.theme = look.theme;
+  if (look.fs && +look.fs) setFs(+look.fs, false);
+  applyLook();
+}
+
+/** 옮겨 온 기록·설정을 이 주소에 넣는다. 반환: 새로 들어온 기록 수 */
+async function takeMoved(data) {
+  store.validateBackup(data);
+  const n = await store.importData(data);
+  if (data.name && !(await store.getSetting('userName', ''))) await store.setSetting('userName', String(data.name).slice(0, 20));
+  applyMovedLook(data.look);
+  try { localStorage.setItem('moved', '1'); } catch {} // 홈 화면 추가 안내를 맨 위에 띄우려고
+  return n;
 }
 
 /** 옛 주소에서만 보이는 안내 */
@@ -228,9 +262,9 @@ function moveCard() {
   return `
     <section class="card move-card">
       <h3>앱 주소가 바뀌었어요</h3>
-      <p class="meta">새 주소: <b>${esc(moveHost())}</b><br>버튼을 누르면 지금까지의 기록을 그대로 들고 새 주소로 가요.</p>
+      <p class="meta">새 주소: <b>${esc(moveHost())}</b><br>버튼 한 번이면 <b>기록·이름·설정</b>을 그대로 들고 새 주소로 가요. 여기 기록도 지워지지 않아요.</p>
       <button class="primary" data-act="moveOut">기록 들고 새 주소로 가기</button>
-      <p class="hint">${STANDALONE ? '새 주소가 열리면 홈 화면에 다시 추가해 주세요. 새로 추가한 앱에 기록이 안 보이면 거기서 「옛 주소 기록 붙여넣기」를 눌러 주세요. 코드는 버튼을 누를 때 복사돼요.' : '새 주소를 홈 화면에 추가하면 앱처럼 쓸 수 있어요.'}
+      <p class="hint">새 주소가 열리면 <b>홈 화면에 추가</b>만 해 주세요.${STANDALONE ? ' 새로 추가한 앱이 비어 있으면 첫 화면의 「예전 기록 가져오기」를 누르면 돼요.' : ''}
         <button class="link" data-act="moveCopy">옮기기 코드만 복사</button></p>
     </section>`;
 }
@@ -488,6 +522,7 @@ function viewHome() {
       <p class="sub">${sub}</p>
     </header>
     ${moveCard()}
+    ${movedInstall()}
     ${notices()}
     ${qtCard(today)}
     ${readingCard(today)}
@@ -725,19 +760,28 @@ function updatesCard() {
     </section>`;
 }
 
-function installGuide() {
+/** 기록을 옮겨 온 뒤 브라우저에서 보고 있으면: 마지막 한 단계(홈 화면 추가)를 맨 위에 */
+function movedInstall() {
+  let moved = false;
+  try { moved = localStorage.getItem('moved') === '1'; } catch {}
+  if (!moved || STANDALONE || onOldHost()) return '';
+  return installGuide('기록을 다 옮겼어요. 마지막으로 홈 화면에 추가해 주세요', true);
+}
+
+function installGuide(title = '홈 화면에 추가', top = false) {
   if (STANDALONE) return '';
   let how;
   if (IN_APP) how = '먼저 <b>⋯ 메뉴 → 다른 브라우저로 열기</b>를 누른 뒤, 거기서 홈 화면에 추가해 주세요.';
   else if (IS_IOS) how = '사파리 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b>를 누르세요.';
   else if (IS_SAMSUNG) how = '삼성 인터넷 아래쪽 <b>≡ 메뉴</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 누르세요.';
   else how = '크롬 오른쪽 위 <b>⋮ 메뉴</b> → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르세요.';
-  const carry = IS_IOS && !IN_APP && S.recs.size
+  const carry = !top && IS_IOS && !IN_APP && S.recs.size
     ? '<p class="meta">아이폰의 홈 화면 앱은 사파리와 기록을 따로 보관해요. 추가하기 전에 위에서 <b>내보내기</b> → 홈 화면 앱에서 <b>가져오기</b>를 해 주세요.</p>'
     : '';
   return `
-    <section class="card">
-      <h3>홈 화면에 추가</h3>
+    <section class="card${top ? ' move-card' : ''}">
+      <h3>${title}</h3>
+      ${top ? '<p class="meta">예전 홈 화면 아이콘은 지워도 돼요.</p>' : ''}
       ${S.installPrompt ? '<button class="secondary" data-act="install">앱으로 설치하기</button>' : ''}
       <p class="meta">${how}</p>
       ${carry}
@@ -864,7 +908,8 @@ function viewOnboard() {
         </ul>
         ${notices()}
         <button class="primary" data-act="obNext">시작하기</button>
-        ${movePasteLink() ? `<p class="hint">예전 주소에서 쓰던 기록이 있다면 ${movePasteLink()}</p>` : ''}
+        ${movePasteLink() ? `<button class="secondary ob-move" data-act="movePaste">예전 주소에서 쓰던 기록 가져오기</button>
+        <p class="hint">예전 앱에서 「기록 들고 새 주소로 가기」를 누른 뒤 여기를 누르면 돼요.</p>` : ''}
       </section>`;
   }
   if (o.step === 2) {
@@ -1236,7 +1281,9 @@ const actions = {
   async moveOut() {
     const code = await moveCode();
     try { await navigator.clipboard.writeText(code); } catch {} // 새 앱에서 다시 붙여 넣을 수 있게
-    location.href = `${moveTo()}#move=${code}`;
+    const url = `${moveTo()}#move=${code}`;
+    if (STANDALONE && window.open(url, '_blank')) return; // 홈 화면 앱이면 브라우저에서 열어야 거기서 홈 화면에 추가할 수 있다
+    location.href = url;
   },
   async moveCopy() {
     const code = await moveCode();
@@ -1256,11 +1303,11 @@ const actions = {
     try { data = await decodeMove(code); } catch { throw new Error('옮기기 코드를 읽을 수 없어요'); }
     const count = store.validateBackup(data);
     if (!confirm(`${count}일치 기록이 담긴 코드예요. 불러올까요?\n같은 날 기록은 합쳐져요.`)) return;
-    const n = await store.importData(data);
-    if (data.name && !S.name) { S.name = String(data.name).slice(0, 20); await store.setSetting('userName', S.name); }
+    const n = await takeMoved(data);
+    S.name = await store.getSetting('userName', S.name);
     S.mode = await store.getSetting('catchupMode', null);
     await loadRecords();
-    const msg = n ? `${n}일치 기록을 옮겨 왔어요` : '이미 다 들어 있는 기록이에요';
+    const msg = n ? `기록 ${n}일치와 설정을 옮겨 왔어요` : '이미 다 들어 있는 기록이에요';
     if (S.onboard) return finishOnboard(msg);
     render();
     toast(msg);
