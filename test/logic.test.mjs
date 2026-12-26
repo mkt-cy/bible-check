@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { dayChapters, dayLabel, locate, weeks, addDays, weekdayOf } from '../lib/plan.js';
+import { dayChapters, dayLabel, locate, weeks, addDays, weekdayOf, dayAt, dayNumber } from '../lib/plan.js';
 import { newRecord, toggleChapter, setDayDone, dayState, nextToRead, pastUnfinished, spreadPlan, stats, setNote, daysToFill } from '../lib/progress.js';
 
 const plan = JSON.parse(readFileSync(new URL('../plans/goodway-2026h2.json', import.meta.url)));
@@ -42,6 +42,21 @@ test('오늘 위치: 시작 전 / 진행 중 / 끝난 뒤', () => {
   assert.equal(locate(plan, '2026-10-03').day.n, 90);
   assert.equal(dayLabel(locate(plan, '2026-10-03').day, byCode), '역대상 8-13장');
   assert.equal(locate(plan, '2026-12-26').phase, 'after');
+});
+
+test('읽기표가 끝난 뒤에도 달력이 이어진다', () => {
+  assert.equal(dayNumber(plan, '2026-12-25'), 173);
+  assert.equal(dayAt(plan, 173), plan.days[172]);
+  assert.deepEqual(dayAt(plan, 174), { n: 174, date: '2026-12-26', ranges: [], extra: true });
+  assert.equal(weeks(plan, '2026-12-25').at(-1).days.length, 5);
+  const w = weeks(plan, '2026-12-27');
+  assert.equal(w.length, 25);
+  assert.equal(w.at(-1).days.at(-1).date, '2026-12-27');
+  const next = weeks(plan, '2026-12-28');
+  assert.equal(next.length, 26);
+  assert.deepEqual([next.at(-1).days[0].date, next.at(-1).days.at(-1).date], ['2026-12-28', '2027-01-03']);
+  // 통독 진도에는 섞이지 않는다
+  assert.equal(pastUnfinished(plan, readUntil(173), '2027-01-10').length, 0);
 });
 
 test('장 체크 → 일부 → 전체 → 해제', () => {

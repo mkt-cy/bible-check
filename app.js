@@ -1,10 +1,10 @@
-import { dateKey, shortDate, weekdayOf, dayChapters, dayLabel, chapterLabel, locate, weekOf, weeks } from './lib/plan.js';
+import { dateKey, shortDate, weekdayOf, dayChapters, dayLabel, chapterLabel, locate, weekOf, weeks, dayAt, dayNumber } from './lib/plan.js';
 import { newRecord, toggleChapter, setDayDone, setNote, dayState, doneCount, nextToRead, pastUnfinished, spreadPlan, stats, daysToFill } from './lib/progress.js';
 import * as store from './lib/store.js';
 import { encodeMove, decodeMove } from './lib/move.js';
 
 const DEFAULT_PLAN = 'goodway-2026h2';
-const APP_VERSION = 'v32'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
+const APP_VERSION = 'v33'; // sw.js의 VERSION과 같이 올린다 (의견에 '어느 판에서 생긴 일인지' 붙이려고)
 const MODES = {
   oldest: { name: '밀린 것부터 차근차근', desc: '이어 읽을 곳부터 순서대로 읽어요' },
   today: { name: '오늘 말씀부터', desc: '지난 말씀은 전체 표에서 생각날 때 채워요' },
@@ -129,7 +129,7 @@ function setFs(v, save = true) {
   return fs;
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const day = (n) => S.plan.days[n - 1];
+const day = (n) => dayAt(S.plan, n);
 const label = (d) => dayLabel(d, S.byCode);
 const ICON = { done: '✓', partial: '◐', none: '' };
 
@@ -487,7 +487,7 @@ function viewHome() {
   const sub = {
     before: `${longDate(S.plan.start)}에 시작해요`,
     during: `${weekOf(loc.day.n)}주차 · ${loc.day.n}일째`,
-    after: '통독 기간이 끝났어요',
+    after: '오늘도 이어서 함께 읽어요',
   }[loc.phase];
 
   let cards = '';
@@ -513,7 +513,7 @@ function viewHome() {
     cards += `<p class="modeline">지난 말씀은 <b>${MODES[mode].name}</b> <button class="link" data-act="choose">바꾸기</button></p>`;
   }
 
-  const week = weeks(S.plan)[weekOf(loc.day.n) - 1];
+  const week = weeks(S.plan, today)[weekOf(after ? dayNumber(S.plan, today) : loc.day.n) - 1];
   return `
     <header class="top">
       <p class="eyebrow">${esc(S.name)}님, 안녕하세요!</p>
@@ -676,18 +676,26 @@ function finishCard() {
     </article>`;
 }
 
+/** 통독표가 끝난 뒤의 날은 매일성경 성경읽기 분량·체크로 보여 준다 */
+const rowState = (d) => (d.extra ? (readDone(d.date) ? 'done' : 'none') : dayState(d, S.recs.get(d.n)));
+const rowLabel = (d) => (d.extra ? esc(S.reading.find((x) => x.date === d.date)?.passage ?? '분량이 아직 없어요') : label(d));
+
 function stripCell(d, today) {
-  const state = dayState(d, S.recs.get(d.n));
+  const state = rowState(d);
   const cls = [state, d.date === today ? 'today' : '', d.date > today ? 'future' : ''].join(' ');
   return `
-    <button class="cell ${cls}" data-act="open" data-n="${d.n}" aria-label="${shortDate(d.date)} ${label(d)} ${state === 'done' ? '읽음' : ''}">
-      <span class="wd">${weekdayOf(d.date)}</span><span class="dt">${shortDate(d.date)}</span><span class="st">${ICON[state] || '·'}</span>${readDone(d.date) ? '<span class="qt-dot read-dot" title="성경읽기">읽</span>' : ''}${qtDone(d.date) ? '<span class="qt-dot" title="QT">QT</span>' : ''}
+    <button class="cell ${cls}" data-act="open" data-n="${d.n}" aria-label="${shortDate(d.date)} ${rowLabel(d)} ${state === 'done' ? '읽음' : ''}">
+      <span class="wd">${weekdayOf(d.date)}</span><span class="dt">${shortDate(d.date)}</span><span class="st">${ICON[state] || '·'}</span>${readDone(d.date) && !d.extra ? '<span class="qt-dot read-dot" title="성경읽기">읽</span>' : ''}${qtDone(d.date) ? '<span class="qt-dot" title="QT">QT</span>' : ''}
     </button>`;
 }
 
 function viewPlan() {
   const today = dateKey();
-  const cur = weekOf(locate(S.plan, today).day.n);
+  const loc = locate(S.plan, today);
+  const cur = weekOf(loc.phase === 'after' ? dayNumber(S.plan, today) : loc.day.n);
+  // 통독표가 끝난 뒤에도 오늘까지, 매일성경 분량이 올라와 있으면 그날까지 이어서 보여 준다
+  const lastReading = S.church?.reading ? S.reading.at(-1)?.date ?? '' : '';
+  const until = lastReading > today ? lastReading : today;
   const st = stats(S.recs, today);
   return `
     <header class="top">
@@ -695,20 +703,21 @@ function viewPlan() {
       <h1>전체 표</h1>
       <p class="sub">${longDate(S.plan.start)} – ${longDate(S.plan.end)} · 지금까지 ${st.chapters.toLocaleString()}장</p>
     </header>
-    ${weeks(S.plan)
+    ${weeks(S.plan, until)
       .map(({ week, days }) => {
-        const done = days.filter((d) => dayState(d, S.recs.get(d.n)) === 'done').length;
+        const done = days.filter((d) => rowState(d) === 'done').length;
         const count = done === days.length ? '✓' : done ? `${done}일 읽음` : ''; // 'n/7'은 모자란 수로 읽힌다
         return `
         <section class="card week ${week === cur ? 'current' : ''}">
           <h3><span class="wk">${week}주</span> ${shortDate(days[0].date)} – ${shortDate(days.at(-1).date)} <span class="count">${count}</span></h3>
           ${days
             .map((d) => {
-              const state = dayState(d, S.recs.get(d.n));
+              const state = rowState(d);
               return `
+              ${d.extra && (d.n === S.plan.days.length + 1) ? `<p class="hint">여기부터는 ${esc(S.church?.reading?.name ?? '성경읽기')} 분량이에요</p>` : ''}
               <button class="plan-row ${state} ${d.date === today ? 'today' : ''}" data-act="open" data-n="${d.n}">
                 <span class="wd">${weekdayOf(d.date)}<small>${shortDate(d.date)}</small></span>
-                <span class="lbl">${label(d)}</span>
+                <span class="lbl">${rowLabel(d)}</span>
                 <span class="st">${ICON[state]}</span>
               </button>`;
             })
@@ -1037,6 +1046,15 @@ function renderSheet() {
     return;
   }
   const d = day(S.sheetDay);
+  if (d.extra) { // 통독표가 끝난 뒤: 통독 체크 없이 성경읽기·QT만
+    $('.sheet-panel').innerHTML = `
+      <div class="grip-zone" role="button" tabindex="0" aria-label="닫기 (아래로 끌어내려도 닫혀요)"><span class="grip"></span></div>
+      <h2 id="sheet-title">${longDate(d.date)}</h2>
+      ${readingSheetBlock(d.date)}
+      ${qtSheetBlock(d.date)}
+      <button class="link close" data-close>닫기</button>`;
+    return;
+  }
   const rec = S.recs.get(d.n);
   const state = dayState(d, rec);
   const fillable = daysToFill(S.plan, S.recs, d.n).filter((x) => x.n !== d.n).length > 0;
