@@ -3,7 +3,7 @@
 //   pbpaste | npm run reading          (맥: 복사한 글을 바로)
 //   npm run reading < 붙여넣은글.txt
 // "11/17(화) 로마서 4-5장" 같은 줄만 골라 읽는다. 같은 날짜가 이미 있으면 새 글로 바꾼다.
-// 연도는 오늘 기준으로 정한다 (12월에 1월 표를 넣으면 다음 해로).
+// 연도는 오늘 기준으로 정한다 (12월에 1·2월 표를 넣으면 다음 해로).
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const books = JSON.parse(readFileSync(new URL('../data/books.json', import.meta.url)));
@@ -49,8 +49,8 @@ export function parsePassage(s) {
 const now = new Date(Date.now() + 9 * 3600000); // 한국 시각
 function yearFor(month) {
   const y = now.getUTCFullYear(); const m = now.getUTCMonth() + 1;
-  if (m === 12 && month === 1) return y + 1;
-  if (m === 1 && month === 12) return y - 1;
+  if (m - month > 6) return y + 1; // 12월에 1·2월 분량을 넣을 때
+  if (month - m > 6) return y - 1;
   return y;
 }
 

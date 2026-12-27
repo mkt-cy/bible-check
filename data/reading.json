@@ -554,6 +554,622 @@
      "to": 9
     }
    ]
+  },
+  {
+   "date": "2027-01-04",
+   "passage": "창세기 10-13장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 10,
+     "to": 13
+    }
+   ]
+  },
+  {
+   "date": "2027-01-05",
+   "passage": "창세기 14-17장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 14,
+     "to": 17
+    }
+   ]
+  },
+  {
+   "date": "2027-01-06",
+   "passage": "창세기 18-20장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 18,
+     "to": 20
+    }
+   ]
+  },
+  {
+   "date": "2027-01-07",
+   "passage": "창세기 21-23장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 21,
+     "to": 23
+    }
+   ]
+  },
+  {
+   "date": "2027-01-08",
+   "passage": "창세기 24-26장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 24,
+     "to": 26
+    }
+   ]
+  },
+  {
+   "date": "2027-01-09",
+   "passage": "창세기 27-30장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 27,
+     "to": 30
+    }
+   ]
+  },
+  {
+   "date": "2027-01-10",
+   "passage": "창세기 31-33장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 31,
+     "to": 33
+    }
+   ]
+  },
+  {
+   "date": "2027-01-11",
+   "passage": "창세기 34-36장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 34,
+     "to": 36
+    }
+   ]
+  },
+  {
+   "date": "2027-01-12",
+   "passage": "창세기 37-40장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 37,
+     "to": 40
+    }
+   ]
+  },
+  {
+   "date": "2027-01-13",
+   "passage": "창세기 41-45장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 41,
+     "to": 45
+    }
+   ]
+  },
+  {
+   "date": "2027-01-14",
+   "passage": "창세기 46-48장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 46,
+     "to": 48
+    }
+   ]
+  },
+  {
+   "date": "2027-01-15",
+   "passage": "창세기 49-50장",
+   "ranges": [
+    {
+     "book": "GEN",
+     "from": 49,
+     "to": 50
+    }
+   ]
+  },
+  {
+   "date": "2027-01-16",
+   "passage": "출애굽기 1-4장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 1,
+     "to": 4
+    }
+   ]
+  },
+  {
+   "date": "2027-01-17",
+   "passage": "출애굽기 5-7장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 5,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "date": "2027-01-18",
+   "passage": "출애굽기 8-11장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 8,
+     "to": 11
+    }
+   ]
+  },
+  {
+   "date": "2027-01-19",
+   "passage": "출애굽기 12-14장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 12,
+     "to": 14
+    }
+   ]
+  },
+  {
+   "date": "2027-01-20",
+   "passage": "출애굽기 15-17장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 15,
+     "to": 17
+    }
+   ]
+  },
+  {
+   "date": "2027-01-21",
+   "passage": "출애굽기 18-20장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 18,
+     "to": 20
+    }
+   ]
+  },
+  {
+   "date": "2027-01-22",
+   "passage": "출애굽기 21-23장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 21,
+     "to": 23
+    }
+   ]
+  },
+  {
+   "date": "2027-01-23",
+   "passage": "출애굽기 24-26장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 24,
+     "to": 26
+    }
+   ]
+  },
+  {
+   "date": "2027-01-24",
+   "passage": "출애굽기 27-29장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 27,
+     "to": 29
+    }
+   ]
+  },
+  {
+   "date": "2027-01-25",
+   "passage": "출애굽기 30-32장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 30,
+     "to": 32
+    }
+   ]
+  },
+  {
+   "date": "2027-01-26",
+   "passage": "출애굽기 33-35장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 33,
+     "to": 35
+    }
+   ]
+  },
+  {
+   "date": "2027-01-27",
+   "passage": "출애굽기 36-38장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 36,
+     "to": 38
+    }
+   ]
+  },
+  {
+   "date": "2027-01-28",
+   "passage": "출애굽기 39-40장",
+   "ranges": [
+    {
+     "book": "EXO",
+     "from": 39,
+     "to": 40
+    }
+   ]
+  },
+  {
+   "date": "2027-01-29",
+   "passage": "레위기 1-4장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 1,
+     "to": 4
+    }
+   ]
+  },
+  {
+   "date": "2027-01-30",
+   "passage": "레위기 5-7장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 5,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "date": "2027-01-31",
+   "passage": "레위기 8-10장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 8,
+     "to": 10
+    }
+   ]
+  },
+  {
+   "date": "2027-02-01",
+   "passage": "레위기 11-14장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 11,
+     "to": 14
+    }
+   ]
+  },
+  {
+   "date": "2027-02-02",
+   "passage": "레위기 15-17장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 15,
+     "to": 17
+    }
+   ]
+  },
+  {
+   "date": "2027-02-03",
+   "passage": "레위기 18-20장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 18,
+     "to": 20
+    }
+   ]
+  },
+  {
+   "date": "2027-02-04",
+   "passage": "레위기 21-24장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 21,
+     "to": 24
+    }
+   ]
+  },
+  {
+   "date": "2027-02-05",
+   "passage": "레위기 25-27장",
+   "ranges": [
+    {
+     "book": "LEV",
+     "from": 25,
+     "to": 27
+    }
+   ]
+  },
+  {
+   "date": "2027-02-06",
+   "passage": "민수기 1-4장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 1,
+     "to": 4
+    }
+   ]
+  },
+  {
+   "date": "2027-02-07",
+   "passage": "민수기 5-7장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 5,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "date": "2027-02-08",
+   "passage": "민수기 8-10장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 8,
+     "to": 10
+    }
+   ]
+  },
+  {
+   "date": "2027-02-09",
+   "passage": "민수기 11-14장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 11,
+     "to": 14
+    }
+   ]
+  },
+  {
+   "date": "2027-02-10",
+   "passage": "민수기 15-17장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 15,
+     "to": 17
+    }
+   ]
+  },
+  {
+   "date": "2027-02-11",
+   "passage": "민수기 18-20장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 18,
+     "to": 20
+    }
+   ]
+  },
+  {
+   "date": "2027-02-12",
+   "passage": "민수기 21-23장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 21,
+     "to": 23
+    }
+   ]
+  },
+  {
+   "date": "2027-02-13",
+   "passage": "민수기 24-27장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 24,
+     "to": 27
+    }
+   ]
+  },
+  {
+   "date": "2027-02-14",
+   "passage": "민수기 28-30장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 28,
+     "to": 30
+    }
+   ]
+  },
+  {
+   "date": "2027-02-15",
+   "passage": "민수기 31-33장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 31,
+     "to": 33
+    }
+   ]
+  },
+  {
+   "date": "2027-02-16",
+   "passage": "민수기 34-36장",
+   "ranges": [
+    {
+     "book": "NUM",
+     "from": 34,
+     "to": 36
+    }
+   ]
+  },
+  {
+   "date": "2027-02-17",
+   "passage": "신명기 1-4장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 1,
+     "to": 4
+    }
+   ]
+  },
+  {
+   "date": "2027-02-18",
+   "passage": "신명기 5-7장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 5,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "date": "2027-02-19",
+   "passage": "신명기 8-10장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 8,
+     "to": 10
+    }
+   ]
+  },
+  {
+   "date": "2027-02-20",
+   "passage": "신명기 11-14장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 11,
+     "to": 14
+    }
+   ]
+  },
+  {
+   "date": "2027-02-21",
+   "passage": "신명기 15-17장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 15,
+     "to": 17
+    }
+   ]
+  },
+  {
+   "date": "2027-02-22",
+   "passage": "신명기 18-20장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 18,
+     "to": 20
+    }
+   ]
+  },
+  {
+   "date": "2027-02-23",
+   "passage": "신명기 21-23장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 21,
+     "to": 23
+    }
+   ]
+  },
+  {
+   "date": "2027-02-24",
+   "passage": "신명기 24-27장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 24,
+     "to": 27
+    }
+   ]
+  },
+  {
+   "date": "2027-02-25",
+   "passage": "신명기 28-30장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 28,
+     "to": 30
+    }
+   ]
+  },
+  {
+   "date": "2027-02-26",
+   "passage": "신명기 31-34장",
+   "ranges": [
+    {
+     "book": "DEU",
+     "from": 31,
+     "to": 34
+    }
+   ]
+  },
+  {
+   "date": "2027-02-27",
+   "passage": "여호수아 1-4장",
+   "ranges": [
+    {
+     "book": "JOS",
+     "from": 1,
+     "to": 4
+    }
+   ]
+  },
+  {
+   "date": "2027-02-28",
+   "passage": "여호수아 5-7장",
+   "ranges": [
+    {
+     "book": "JOS",
+     "from": 5,
+     "to": 7
+    }
+   ]
   }
  ]
 }
