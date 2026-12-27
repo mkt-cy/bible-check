@@ -103,10 +103,12 @@ const rows = (text) => text.trim().split('\n').map((l) => {
 export function parseThumb(text, rawText = text) {
   const name = rows(text).filter((l) => l.h >= 0.09 && !l.s.startsWith('<')).map((l) => l.s).join(' ').replace(/\s+/g, ' ').trim();
   const raw = rows(rawText);
-  let passage = raw.find((l) => l.s.startsWith('<'))?.s.slice(1) ?? '';
-  // 끝의 '>'를 잘못 읽는 경우: "5:16-182" → "5:16-18" / "7-10철" → "7-10절"
-  if (passage.endsWith('>')) passage = passage.slice(0, -1);
+  // '<'를 놓치고 읽는 주가 있다(26.12.20. "요7:37-39>") → 없으면 "책 장:절"로 시작하는 줄을 본문으로 본다
+  let passage = (raw.find((l) => l.s.startsWith('<')) ?? raw.find((l) => /^[가-힣]+\s*\d+:\d+/.test(l.s)))?.s.replace(/^</, '') ?? '';
+  // 끝의 '>'를 잘못 읽는 경우: "5:16-182" → "5:16-18" / "7-10철" → "7-10절" / "3:20≥"·"3:9~" → 기호만 뗀다
+  if (/[>≥~〉›»]$/.test(passage)) passage = passage.slice(0, -1);
   else passage = passage.replace(/(\d)2$/, '$1').replace(/철$/, '절');
+  passage = passage.replace(/([가-힣])(\d+:\d)/g, '$1 $2'); // "요7:37" → "요 7:37"
   const series = (raw.find((l) => /시리즈/.test(l.s))?.s ?? '')
     .replace(/[①-⑨]/g, (c) => String(c.charCodeAt(0) - 0x245f)) // ③ → 3
     .replace(/\s*\($/, '') // 잘린 괄호
